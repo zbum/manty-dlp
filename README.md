@@ -169,6 +169,12 @@ DB_PASSWORD=mypassword ./manty-dlp
 - **Detection Logs**: 탐지 이력 조회
 - **Admins**: 관리자 관리 (Super Admin 전용)
 
+### 스크린샷
+
+**테넌트 상세 화면** - 테넌트별 API Key 관리 및 탐지 규칙 설정
+
+![Admin Console - Tenant Details](img.png)
+
 ## API 엔드포인트
 
 ### 인증
