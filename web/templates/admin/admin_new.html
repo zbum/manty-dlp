@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Admin - Manty DLP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+    <div class="flex h-screen">
+        {{template "sidebar" .}}
+
+        <main class="flex-1 overflow-y-auto">
+            <div class="p-8">
+                <div class="mb-6">
+                    <a href="/admin/admins" class="text-blue-600 hover:text-blue-800 text-sm">
+                        &larr; Back to Admins
+                    </a>
+                    <h1 class="text-2xl font-bold text-gray-800 mt-2">New Admin</h1>
+                    <p class="text-gray-600">Create a new administrator account</p>
+                </div>
+
+                {{if .Error}}
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                    {{.Error}}
+                </div>
+                {{end}}
+
+                <div class="bg-white rounded-lg shadow p-6 max-w-2xl">
+                    <form method="POST" action="/admin/admins">
+                        <div class="space-y-6">
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+                                <input type="email" id="email" name="email" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="admin@example.com">
+                            </div>
+
+                            <div>
+                                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
+                                <input type="password" id="password" name="password" required minlength="6"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="Minimum 6 characters">
+                            </div>
+
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+                                <input type="text" id="name" name="name" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    placeholder="Full name">
+                            </div>
+
+                            <div>
+                                <label for="role" class="block text-sm font-medium text-gray-700 mb-1">Role *</label>
+                                <select id="role" name="role" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    onchange="toggleTenantField()">
+                                    <option value="">Select a role</option>
+                                    <option value="super_admin">Super Admin</option>
+                                    <option value="tenant_admin">Tenant Admin</option>
+                                </select>
+                            </div>
+
+                            <div id="tenant_field" class="hidden">
+                                <label for="tenant_id" class="block text-sm font-medium text-gray-700 mb-1">Tenant *</label>
+                                <select id="tenant_id" name="tenant_id"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                    <option value="">Select a tenant</option>
+                                    {{range .Tenants}}
+                                    <option value="{{.ID}}">{{.Name}}</option>
+                                    {{end}}
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 flex justify-end space-x-4">
+                            <a href="/admin/admins"
+                               class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition duration-200">
+                                Cancel
+                            </a>
+                            <button type="submit"
+                                class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-200">
+                                Create Admin
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function toggleTenantField() {
+            const role = document.getElementById('role').value;
+            const tenantField = document.getElementById('tenant_field');
+            const tenantSelect = document.getElementById('tenant_id');
+
+            if (role === 'tenant_admin') {
+                tenantField.classList.remove('hidden');
+                tenantSelect.required = true;
+            } else {
+                tenantField.classList.add('hidden');
+                tenantSelect.required = false;
+                tenantSelect.value = '';
+            }
+        }
+    </script>
+</body>
+</html>

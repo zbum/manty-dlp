@@ -12,6 +12,8 @@ import (
 	"manty-dlp/api"
 	"manty-dlp/config"
 	"manty-dlp/detector"
+	"manty-dlp/internal/admin"
+	"manty-dlp/internal/detectionlog"
 	"manty-dlp/internal/rule"
 	"manty-dlp/internal/tenant"
 	"manty-dlp/parser"
@@ -91,12 +93,16 @@ func main() {
 	}
 
 	// Initialize repositories
+	adminRepo := admin.NewRepository(db)
 	tenantRepo := tenant.NewRepository(db)
 	ruleRepo := rule.NewRepository(db)
+	logRepo := detectionlog.NewRepository(db)
 
 	// Initialize services
+	adminService := admin.NewService(adminRepo)
 	tenantService := tenant.NewService(tenantRepo, redisCache)
 	ruleService := rule.NewService(ruleRepo, redisCache)
+	logService := detectionlog.NewService(logRepo)
 
 	// Initialize parser manager
 	parserMgr := parser.NewManager(&cfg.OCR)
@@ -118,8 +124,10 @@ func main() {
 		cfg,
 		detectorFactory,
 		parserMgr,
+		adminService,
 		tenantService,
 		ruleService,
+		logService,
 	)
 
 	// Graceful shutdown

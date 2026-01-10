@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Rules - Manty DLP Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="flex h-screen">
+        {{template "sidebar" .}}
+
+        <main class="flex-1 overflow-y-auto">
+            <header class="bg-white shadow-sm border-b">
+                <div class="px-6 py-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">System Rules</h2>
+                </div>
+            </header>
+            <div class="p-6">
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b">
+                        <h3 class="text-lg font-semibold text-gray-800">System Detection Rules</h3>
+                        <p class="text-sm text-gray-500">These rules are available to all tenants</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rule Code</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Category</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Confidence</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                {{range .Rules}}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4">
+                                        <code class="text-sm font-mono bg-gray-100 px-2 py-1 rounded">{{.RuleCode}}</code>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="font-medium text-gray-900">{{.Name}}</div>
+                                        {{if .Description.Valid}}
+                                        <div class="text-sm text-gray-500">{{.Description.String}}</div>
+                                        {{end}}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-1 text-xs rounded-full
+                                            {{if eq .Category "korean"}}bg-blue-100 text-blue-800
+                                            {{else if eq .Category "global"}}bg-green-100 text-green-800
+                                            {{else if eq .Category "financial"}}bg-yellow-100 text-yellow-800
+                                            {{else}}bg-gray-100 text-gray-800{{end}}">
+                                            {{.Category}}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">
+                                        {{printf "%.0f" (mul .DefaultConfidence 100)}}%
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-1 text-xs rounded-full {{if .IsActive}}bg-green-100 text-green-800{{else}}bg-gray-100 text-gray-800{{end}}">
+                                            {{if .IsActive}}Active{{else}}Inactive{{end}}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {{else}}
+                                <tr>
+                                    <td colspan="5" class="px-6 py-8 text-center text-gray-500">
+                                        No system rules found.
+                                    </td>
+                                </tr>
+                                {{end}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -4,7 +4,14 @@ import (
 	"os"
 	"strconv"
 	"time"
+
+	"github.com/joho/godotenv"
 )
+
+func init() {
+	// Load .env file if it exists (ignore error if not found)
+	_ = godotenv.Load()
+}
 
 type Config struct {
 	Server   ServerConfig

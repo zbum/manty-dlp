@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detection Logs - Manty DLP Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="flex h-screen">
+        {{template "sidebar" .}}
+
+        <main class="flex-1 overflow-y-auto">
+            <header class="bg-white shadow-sm border-b">
+                <div class="px-6 py-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">Detection Logs</h2>
+                </div>
+            </header>
+            <div class="p-6">
+                <!-- Filters -->
+                <div class="bg-white rounded-lg shadow mb-6 p-4">
+                    <form method="GET" class="flex gap-4 items-end">
+                        {{if .IsSuperAdmin}}
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tenant</label>
+                            <select name="tenant_id" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                <option value="">All Tenants</option>
+                                {{range .Tenants}}
+                                <option value="{{.ID}}" {{if eq (printf "%d" .ID) $.SelectedTenantID}}selected{{end}}>{{.Name}}</option>
+                                {{end}}
+                            </select>
+                        </div>
+                        {{end}}
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Scan Type</label>
+                            <select name="scan_type" class="border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                                <option value="">All Types</option>
+                                <option value="text" {{if eq .SelectedScanType "text"}}selected{{end}}>Text</option>
+                                <option value="file" {{if eq .SelectedScanType "file"}}selected{{end}}>File</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                            Filter
+                        </button>
+                        <a href="/admin/logs" class="text-gray-600 hover:text-gray-800 text-sm py-2">Reset</a>
+                    </form>
+                </div>
+
+                <!-- Logs Table -->
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b">
+                        <h3 class="text-lg font-semibold text-gray-800">Scan History</h3>
+                        <p class="text-sm text-gray-500">Total: {{.TotalLogs}} logs</p>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ID</th>
+                                    {{if .IsSuperAdmin}}
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tenant</th>
+                                    {{end}}
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">File</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Findings</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Time (ms)</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Client IP</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                {{range .Logs}}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 text-sm font-mono text-gray-600">{{.ID}}</td>
+                                    {{if $.IsSuperAdmin}}
+                                    <td class="px-6 py-4 text-sm text-gray-900">{{.TenantName}}</td>
+                                    {{end}}
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-1 text-xs rounded-full
+                                            {{if eq (printf "%s" .ScanType) "file"}}bg-blue-100 text-blue-800
+                                            {{else}}bg-gray-100 text-gray-800{{end}}">
+                                            {{.ScanType}}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">
+                                        {{if .FileName}}
+                                        <span title="{{.FileName}}">{{if gt (len .FileName) 30}}{{slice .FileName 0 30}}...{{else}}{{.FileName}}{{end}}</span>
+                                        {{else}}-{{end}}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        {{if gt .TotalFindings 0}}
+                                        <span class="px-2 py-1 text-xs rounded-full bg-red-100 text-red-800 font-semibold">
+                                            {{.TotalFindings}}
+                                        </span>
+                                        {{else}}
+                                        <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800">
+                                            0
+                                        </span>
+                                        {{end}}
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">{{.ProcessingTimeMs}}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500 font-mono">{{if .ClientIP}}{{.ClientIP}}{{else}}-{{end}}</td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">{{.CreatedAt.Format "2006-01-02 15:04:05"}}</td>
+                                    <td class="px-6 py-4">
+                                        <a href="/admin/logs/{{.ID}}" class="text-blue-600 hover:text-blue-800 text-sm">View</a>
+                                    </td>
+                                </tr>
+                                {{else}}
+                                <tr>
+                                    <td colspan="9" class="px-6 py-8 text-center text-gray-500">
+                                        No detection logs found.
+                                    </td>
+                                </tr>
+                                {{end}}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {{if gt .TotalPages 1}}
+                    <div class="px-6 py-4 border-t flex items-center justify-between">
+                        <div class="text-sm text-gray-500">
+                            Page {{.Page}} of {{.TotalPages}}
+                        </div>
+                        <div class="flex gap-2">
+                            {{if gt .Page 1}}
+                            <a href="?page={{printf "%d" (add .Page -1)}}{{if .SelectedTenantID}}&tenant_id={{.SelectedTenantID}}{{end}}{{if .SelectedScanType}}&scan_type={{.SelectedScanType}}{{end}}"
+                               class="px-3 py-1 border rounded text-sm hover:bg-gray-50">Previous</a>
+                            {{end}}
+
+                            {{range $i := iterate .TotalPages}}
+                            {{$pageNum := add $i 1}}
+                            {{if or (le $pageNum 3) (ge $pageNum (add $.TotalPages -2)) (and (ge $pageNum (add $.Page -1)) (le $pageNum (add $.Page 1)))}}
+                            <a href="?page={{$pageNum}}{{if $.SelectedTenantID}}&tenant_id={{$.SelectedTenantID}}{{end}}{{if $.SelectedScanType}}&scan_type={{$.SelectedScanType}}{{end}}"
+                               class="px-3 py-1 border rounded text-sm {{if eq $pageNum $.Page}}bg-blue-600 text-white{{else}}hover:bg-gray-50{{end}}">{{$pageNum}}</a>
+                            {{else if or (eq $pageNum 4) (eq $pageNum (add $.TotalPages -2))}}
+                            <span class="px-2">...</span>
+                            {{end}}
+                            {{end}}
+
+                            {{if lt .Page .TotalPages}}
+                            <a href="?page={{printf "%d" (add .Page 1)}}{{if .SelectedTenantID}}&tenant_id={{.SelectedTenantID}}{{end}}{{if .SelectedScanType}}&scan_type={{.SelectedScanType}}{{end}}"
+                               class="px-3 py-1 border rounded text-sm hover:bg-gray-50">Next</a>
+                            {{end}}
+                        </div>
+                    </div>
+                    {{end}}
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

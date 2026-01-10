@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Manty DLP Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="flex h-screen">
+        {{template "sidebar" .}}
+
+        <main class="flex-1 overflow-y-auto">
+            <header class="bg-white shadow-sm border-b">
+                <div class="px-6 py-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">Error</h2>
+                </div>
+            </header>
+            <div class="p-6">
+                <div class="max-w-lg mx-auto mt-8">
+                    <div class="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+                        <svg class="w-12 h-12 mx-auto text-red-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        <h3 class="text-lg font-semibold text-red-800 mb-2">Something went wrong</h3>
+                        <p class="text-red-600 mb-4">{{.Error}}</p>
+                        <a href="/admin" class="inline-block bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg">
+                            Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

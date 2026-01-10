@@ -27,6 +27,15 @@ func NewService(repo *Repository, cache *cache.RedisCache) *Service {
 }
 
 func (s *Service) Create(ctx context.Context, req *models.CreateTenantRequest) (*models.Tenant, error) {
+	// Check if name already exists
+	existing, err := s.repo.GetByName(ctx, req.Name)
+	if err != nil {
+		return nil, err
+	}
+	if existing != nil {
+		return nil, fmt.Errorf("tenant name already exists")
+	}
+
 	apiKey := generateAPIKey()
 	apiKeyHash := hashAPIKey(apiKey)
 
@@ -134,7 +143,15 @@ func (s *Service) Update(ctx context.Context, uuid string, req *models.UpdateTen
 		return nil, fmt.Errorf("tenant not found")
 	}
 
-	if req.Name != "" {
+	if req.Name != "" && req.Name != tenant.Name {
+		// Check if new name already exists
+		existing, err := s.repo.GetByName(ctx, req.Name)
+		if err != nil {
+			return nil, err
+		}
+		if existing != nil {
+			return nil, fmt.Errorf("tenant name already exists")
+		}
 		tenant.Name = req.Name
 	}
 	if req.Status != "" {
@@ -225,4 +242,59 @@ func generateAPIKey() string {
 func hashAPIKey(apiKey string) string {
 	hash := sha256.Sum256([]byte(apiKey))
 	return hex.EncodeToString(hash[:])
+}
+
+// Count returns total number of active tenants
+func (s *Service) Count(ctx context.Context) (int64, error) {
+	return s.repo.Count(ctx)
+}
+
+// CountByStatus returns count of tenants by status
+func (s *Service) CountByStatus(ctx context.Context, status string) (int64, error) {
+	return s.repo.CountByStatus(ctx, status)
+}
+
+// ListSimple returns tenants with simple pagination (for web UI)
+func (s *Service) ListSimple(ctx context.Context, limit, offset int) ([]*models.Tenant, error) {
+	tenants, _, err := s.repo.List(ctx, 1, limit, "", "")
+	if err != nil {
+		return nil, err
+	}
+	return tenants, nil
+}
+
+// CreateSimple creates a tenant with minimal params (for web UI)
+func (s *Service) CreateSimple(ctx context.Context, name, plan string) (*models.Tenant, error) {
+	planType := models.TenantPlan(plan)
+	if plan == "" {
+		planType = models.TenantPlanStandard
+	}
+	return s.Create(ctx, &models.CreateTenantRequest{
+		Name: name,
+		Plan: planType,
+	})
+}
+
+// UpdateDirect updates a tenant directly (for web UI)
+func (s *Service) UpdateDirect(ctx context.Context, tenant *models.Tenant) error {
+	// Check if name is being changed and if new name already exists
+	original, err := s.repo.GetByID(ctx, tenant.ID)
+	if err != nil {
+		return err
+	}
+	if original != nil && tenant.Name != original.Name {
+		existing, err := s.repo.GetByName(ctx, tenant.Name)
+		if err != nil {
+			return err
+		}
+		if existing != nil {
+			return fmt.Errorf("tenant name already exists")
+		}
+	}
+
+	if err := s.repo.Update(ctx, tenant); err != nil {
+		return err
+	}
+	s.invalidateCache(ctx, tenant)
+	return nil
 }

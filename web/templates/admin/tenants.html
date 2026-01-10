@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenants - Manty DLP Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="flex h-screen">
+        {{template "sidebar" .}}
+
+        <main class="flex-1 overflow-y-auto">
+            <header class="bg-white shadow-sm border-b">
+                <div class="px-6 py-4">
+                    <h2 class="text-2xl font-semibold text-gray-800">Tenants</h2>
+                </div>
+            </header>
+            <div class="p-6">
+                <div class="bg-white rounded-lg shadow">
+                    <div class="px-6 py-4 border-b flex justify-between items-center">
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-800">All Tenants</h3>
+                            <p class="text-sm text-gray-500">Total: {{.TotalTenants}}</p>
+                        </div>
+                        <a href="/admin/tenants/new" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+                            + New Tenant
+                        </a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Plan</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Daily Limit</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Created</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                {{range .Tenants}}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4">
+                                        <div class="font-medium text-gray-900">{{.Name}}</div>
+                                        <div class="text-sm text-gray-500 font-mono">{{.UUID}}</div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-1 text-xs rounded-full
+                                            {{if eq .Plan "enterprise"}}bg-purple-100 text-purple-800
+                                            {{else if eq .Plan "standard"}}bg-blue-100 text-blue-800
+                                            {{else}}bg-gray-100 text-gray-800{{end}}">
+                                            {{.Plan}}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="px-2 py-1 text-xs rounded-full
+                                            {{if eq .Status "active"}}bg-green-100 text-green-800
+                                            {{else if eq .Status "suspended"}}bg-yellow-100 text-yellow-800
+                                            {{else}}bg-red-100 text-red-800{{end}}">
+                                            {{.Status}}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">
+                                        {{.DailyScanLimit}}
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-gray-500">
+                                        {{.CreatedAt.Format "2006-01-02"}}
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <a href="/admin/tenants/{{.UUID}}" class="text-blue-600 hover:text-blue-800 text-sm mr-3">View</a>
+                                        <a href="/admin/tenants/{{.UUID}}/edit" class="text-gray-600 hover:text-gray-800 text-sm">Edit</a>
+                                    </td>
+                                </tr>
+                                {{else}}
+                                <tr>
+                                    <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                        No tenants found. <a href="/admin/tenants/new" class="text-blue-600 hover:underline">Create one</a>
+                                    </td>
+                                </tr>
+                                {{end}}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

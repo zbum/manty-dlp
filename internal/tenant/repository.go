@@ -196,3 +196,35 @@ func (r *Repository) InitDefaultRuleSettings(ctx context.Context, tenantID uint6
 
 	return nil
 }
+
+func (r *Repository) Count(ctx context.Context) (int64, error) {
+	var count int64
+	query := `SELECT COUNT(*) FROM tenants WHERE deleted_at IS NULL`
+	if err := r.db.GetContext(ctx, &count, query); err != nil {
+		return 0, fmt.Errorf("failed to count tenants: %w", err)
+	}
+	return count, nil
+}
+
+func (r *Repository) CountByStatus(ctx context.Context, status string) (int64, error) {
+	var count int64
+	query := `SELECT COUNT(*) FROM tenants WHERE deleted_at IS NULL AND status = ?`
+	if err := r.db.GetContext(ctx, &count, query, status); err != nil {
+		return 0, fmt.Errorf("failed to count tenants by status: %w", err)
+	}
+	return count, nil
+}
+
+func (r *Repository) GetByName(ctx context.Context, name string) (*models.Tenant, error) {
+	var tenant models.Tenant
+	query := `SELECT * FROM tenants WHERE name = ? AND deleted_at IS NULL`
+
+	if err := r.db.GetContext(ctx, &tenant, query, name); err != nil {
+		if err == sql.ErrNoRows {
+			return nil, nil
+		}
+		return nil, fmt.Errorf("failed to get tenant by name: %w", err)
+	}
+
+	return &tenant, nil
+}

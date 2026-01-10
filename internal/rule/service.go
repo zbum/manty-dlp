@@ -22,6 +22,25 @@ func NewService(repo *Repository, cache *cache.RedisCache) *Service {
 	}
 }
 
+func (s *Service) GetSystemRules(ctx context.Context) ([]*models.SystemRule, error) {
+	return s.repo.GetAllSystemRules(ctx)
+}
+
+func (s *Service) SetSystemRuleSetting(ctx context.Context, tenantID uint64, ruleCode string, isEnabled bool, confidence *float64) error {
+	rule, err := s.repo.GetSystemRuleByCode(ctx, ruleCode)
+	if err != nil {
+		return err
+	}
+	if rule == nil {
+		return fmt.Errorf("system rule not found: %s", ruleCode)
+	}
+	if err := s.repo.UpsertTenantRuleSetting(ctx, tenantID, rule.ID, isEnabled, confidence); err != nil {
+		return err
+	}
+	s.invalidateTenantRulesCache(ctx, tenantID)
+	return nil
+}
+
 func (s *Service) GetSystemRulesWithSettings(ctx context.Context, tenantID uint64) ([]*models.SystemRuleWithSetting, error) {
 	rules, err := s.repo.GetAllSystemRules(ctx)
 	if err != nil {
